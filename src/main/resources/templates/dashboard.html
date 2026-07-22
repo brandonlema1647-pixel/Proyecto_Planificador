@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador de Tareas - Grupo 1</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --accent: #0f172a;
+            --accent-hover: #1e293b;
+            --border-color: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-text: #16a34a;
+            --warning-bg: #fef3c7;
+            --warning-text: #d97706;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0; 
+            padding: 40px 20px; 
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .contenedor-principal {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h2 { font-weight: 600; font-size: 24px; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .subtitulo { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; font-weight: 400; }
+        h3 { font-size: 16px; font-weight: 600; margin-top: 0; margin-bottom: 16px; color: var(--text-main); }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .btn-iniciar { 
+            background-color: var(--accent); 
+            color: white; 
+            padding: 12px 24px; 
+            margin-bottom: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-iniciar:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+        .btn-guardar { background-color: var(--primary); color: white; padding: 10px 20px; }
+        .btn-guardar:hover { background-color: var(--primary-hover); }
+
+        .formulario-container { 
+            background-color: var(--card-bg); 
+            padding: 24px; 
+            border-radius: 12px; 
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        form { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 150px; }
+        label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+        input { 
+            padding: 10px 14px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        .tabla-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { 
+            background-color: #f8fafc; 
+            color: var(--text-muted); 
+            font-size: 12px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            padding: 16px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+        }
+        td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #f8fafc; }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .completada { background-color: var(--success-bg); color: var(--success-text); }
+        .pendiente { background-color: var(--warning-bg); color: var(--warning-text); }
+
+        #modal-fondo { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 999; 
+            animation: fadeIn 0.3s ease;
+        }
+        #modal-contenido { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--card-bg); padding: 32px; border-radius: 16px; width: 90%; max-width: 600px;
+            max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+        }
+        .btn-cerrar { 
+            background: #f1f5f9; color: var(--text-muted); padding: 8px 16px; 
+            float: right; border-radius: 8px; margin-left: 16px;
+        }
+        .btn-cerrar:hover { background: #e2e8f0; color: var(--text-main); }
+        
+        .tarea-en-curso { 
+            background: #f8fafc; border-left: 4px solid var(--primary); 
+            padding: 16px; margin-bottom: 16px; border-radius: 0 8px 8px 0;
+            animation: slideIn 0.3s ease;
+        }
+        .tarea-lista { 
+            background: var(--success-bg); border-left: 4px solid var(--success-text); 
+            padding: 16px; margin-bottom: 16px; border-radius: 0 8px 8px 0; opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        .puntosAnimados::after { content: ''; animation: puntos 1.5s infinite steps(4, end); }
+        @keyframes puntos { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    </style>
+
+    <script>
+        let planGlobal = [];
+        let indiceActual = 0;
+        let monitoreoIntervalo = null;
+
+        function actualizarTablaSilenciosamente() {
+            fetch('/api/tareas').then(r => r.json()).then(tareas => {
+                let html = "";
+                tareas.forEach(tarea => {
+                    let claseColor = tarea.estado === 'COMPLETADA' ? 'completada' : 'pendiente';
+                    html += `<tr>
+                                <td>#${tarea.id}</td>
+                                <td style="font-weight: 500;">${tarea.nombre}</td>
+                                <td>${tarea.prioridad}</td>
+                                <td>${tarea.duracion}s</td>
+                                <td><span class="badge ${claseColor}">${tarea.estado}</span></td>
+                             </tr>`;
+                });
+                document.getElementById("cuerpo-tabla").innerHTML = html;
+            });
+        }
+        setInterval(actualizarTablaSilenciosamente, 2000); 
+
+        async function iniciarAlgoritmo() {
+            let res = await fetch('/api/plan');
+            planGlobal = await res.json();
+            
+            if(planGlobal.length === 0) {
+                alert("No hay tareas pendientes para procesar.");
+                return;
+            }
+
+            document.getElementById("lista-explicacion").innerHTML = "";
+            document.getElementById("modal-fondo").style.display = "block";
+            indiceActual = 0;
+
+            fetch('/iniciarSimulacion', { method: 'POST' });
+            procesarSiguienteVisualmente();
+        }
+
+        function procesarSiguienteVisualmente() {
+            if (indiceActual >= planGlobal.length) {
+                document.getElementById("lista-explicacion").innerHTML += `
+                    <div style="text-align: center; margin-top: 24px; padding: 16px; background: var(--success-bg); border-radius: 8px; color: var(--success-text); font-weight: 600;">
+                        Simulación de tareas finalizada
+                    </div>`;
+                return;
+            }
+
+            let t = planGlobal[indiceActual];
+            let idDiv = "tarea-div-" + t.id;
+
+            let html = `
+                <div class="tarea-en-curso" id="${idDiv}">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Tarea ${t.orden}</div>
+                    <strong style="font-size: 16px; color: var(--text-main); display: block; margin-bottom: 8px;">${t.nombre}</strong>
+                    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                        Decisión Voraz: Rentabilidad de <strong>${t.rentabilidad}</strong> (Fórmula: ${t.formula})
+                    </div>
+                    <div style="font-size: 14px; font-weight: 500; color: var(--primary);" id="estado-${t.id}">
+                        Procesando la tarea<span class="puntosAnimados"></span>
+                    </div>
+                </div>
+            `;
+            document.getElementById("lista-explicacion").innerHTML += html;
+            document.getElementById("modal-contenido").scrollTop = document.getElementById("modal-contenido").scrollHeight;
+
+            monitoreoIntervalo = setInterval(async () => {
+                let res = await fetch('/api/tareas');
+                let todas = await res.json();
+                let tareaBD = todas.find(x => x.id === t.id);
+
+                if (tareaBD && tareaBD.estado === 'COMPLETADA') {
+                    clearInterval(monitoreoIntervalo); 
+                    
+                    document.getElementById(`estado-${t.id}`).innerHTML = `<span style="color: var(--success-text);">Tarea completada correctamente</span>`;
+                    document.getElementById(idDiv).className = "tarea-lista";
+                    
+                    indiceActual++;
+                    setTimeout(procesarSiguienteVisualmente, 1000);
+                }
+            }, 1000); 
+        }
+
+        function cerrarModal() {
+            document.getElementById("modal-fondo").style.display = "none";
+            clearInterval(monitoreoIntervalo); 
+            fetch('/detenerSimulacion', { method: 'POST' }); 
+        }
+    </script>
+</head>
+<body>
+
+    <div class="contenedor-principal">
+        <h2>Dashboard de Tareas</h2>
+        <p class="subtitulo">El planificador usa un enfoque <b>Voraz</b> combinando la máxima prioridad en la menor duración.</p>
+
+        <button class="btn-iniciar" onclick="iniciarAlgoritmo()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Iniciar Simulación
+        </button>
+
+        <div class="formulario-container">
+            <h3>Nueva Tarea</h3>
+            <form th:action="@{/guardarTarea}" method="post">
+                <div class="input-group">
+                    <label for="nombre">Nombre de la tarea</label>
+                    <input type="text" id="nombre" name="nombre" required placeholder="Ej. Actualizar base de datos">
+                </div>
+
+                <div class="input-group" style="flex: 0.5;">
+                    <label for="prioridad">Prioridad (1-10)</label>
+                    <input type="number" id="prioridad" name="prioridad" min="1" max="10" required 
+                           oninput="if(this.value > 10) this.value = 10; if(this.value !== '' && this.value < 1) this.value = 1;" placeholder="10">
+                </div>
+
+                <div class="input-group" style="flex: 0.5;">
+                    <label for="duracion">Duración (seg)</label>
+                    <input type="number" id="duracion" name="duracion" min="1" required placeholder="5">
+                </div>
+
+                <button type="submit" class="btn-guardar">Añadir</button>
+            </form>
+        </div>
+
+        <div class="tabla-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre de la Tarea</th>
+                        <th>Prioridad</th>
+                        <th>Duración</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla">
+                    <!-- Thymeleaf: carga inicial -->
+                    <tr th:each="tarea : ${tareas}">
+                        <td th:text="'#' + ${tarea.id}"></td>
+                        <td style="font-weight: 500;" th:text="${tarea.nombre}"></td>
+                        <td th:text="${tarea.prioridad}"></td>
+                        <td th:text="${tarea.duracion} + 's'"></td>
+                        <td>
+                            <span class="badge" th:text="${tarea.estado}" 
+                                  th:classappend="${tarea.estado == 'COMPLETADA'} ? 'completada' : 'pendiente'">
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Dinámico -->
+    <div id="modal-fondo">
+        <div id="modal-contenido">
+            <button class="btn-cerrar" onclick="cerrarModal()">Cerrar</button>
+            <h2 style="margin-top: 0; font-size: 20px;">Motor Voraz en Vivo</h2>
+            <p class="subtitulo" style="margin-bottom: 24px;">Análisis y ejecución paso a paso.</p>
+            
+            <div id="lista-explicacion">
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
