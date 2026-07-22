@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Planificador de Tareas</title>
+    <!-- Agregamos un recarga automática cada 5 segundos para ver los cambios del Scheduler en vivo -->
+    <meta http-equiv="refresh" content="5">
+    
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }
+        h1 { color: #333; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        .badge-pendiente { background-color: #ffc107; padding: 4px 8px; border-radius: 4px; color: black; }
+        .badge-completado { background-color: #28a745; padding: 4px 8px; border-radius: 4px; color: white; }
+        button { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; color: white; }
+        .btn-crear { background-color: #007bff; }
+        .btn-ejecutar { background-color: #17a2b8; }
+    </style>
+</head>
+<body>
+
+    <h1>🤖 Sistema Planificador de Tareas (Job Scheduler)</h1>
+
+    <!-- FORMULARIO PARA CREAR NUEVA TAREA -->
+    <div class="card">
+        <h3>Agregar Nueva Tarea Pendiente</h3>
+        <form action="/crear-tarea" method="post">
+            <input type="text" name="nombre" placeholder="Nombre de la tarea (Ej: Generar Reporte)" required style="padding: 8px; width: 300px;">
+            <button type="submit" class="btn-crear">Guardar Tarea</button>
+        </form>
+    </div>
+
+    <!-- BOTÓN DE EJECUCIÓN MANUAL Y ESTADO -->
+    <div class="card">
+        <h3>Control Manual</h3>
+        <p>El <code>@Scheduled</code> revisa automáticamente la BD cada 10 segundos, pero también puedes forzarlo aquí:</p>
+        <form action="/ejecutar-scheduler" method="post">
+            <button type="submit" class="btn-ejecutar">⚙️ Ejecutar Scheduler Ahora</button>
+        </form>
+    </div>
+
+    <!-- TABLA DE RESULTADOS -->
+    <div class="card">
+        <h3>Historial de Tareas</h3>
+        <p><i>Nota: La página se auto-recarga cada 5 segundos para mostrar cómo el Scheduler cambia el estado a completado.</i></p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre de la Tarea</th>
+                    <th>Estado</th>
+                    <th>Última Actualización</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Iteramos la lista recibida desde el controlador -->
+                <tr th:each="tarea : ${listaTareas}">
+                    <td th:text="${tarea.id}">1</td>
+                    <td th:text="${tarea.nombre}">Generar PDF</td>
+                    <td>
+                        <span th:class="${tarea.estado == 'PENDIENTE' ? 'badge-pendiente' : 'badge-completado'}"
+                              th:text="${tarea.estado}">PENDIENTE</span>
+                    </td>
+                    <td th:text="${tarea.fechaEjecucion != null ? tarea.fechaEjecucion : 'Aún no ejecutado'}">--</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

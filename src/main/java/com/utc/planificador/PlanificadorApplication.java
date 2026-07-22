@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@EnableScheduling // <-- ¡Clave para habilitar los schedulers!
+@EnableScheduling
 public class PlanificadorApplication {
 
     public static void main(String[] args) {
