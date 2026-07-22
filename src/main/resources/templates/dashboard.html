@@ -68,6 +68,32 @@
         .btn-guardar { background-color: var(--primary); color: white; padding: 10px 20px; }
         .btn-guardar:hover { background-color: var(--primary-hover); }
 
+/* --- NUEVOS ESTILOS AGREGADOS --- */
+		.btn-editar { 
+    	background-color: var(--warning-bg); 
+    	color: var(--warning-text); 
+    	padding: 6px 12px; 
+    	text-decoration: none; 
+    	border-radius: 6px; 
+    	font-weight: 500; 
+    	font-size: 13px; 
+    	display: inline-block; 
+    	margin-right: 4px;
+		}
+		.btn-editar:hover { background-color: #fde68a; }
+
+		.btn-eliminar { 
+    	background-color: #fee2e2; 
+    	color: #dc2626; 
+    	padding: 6px 12px; 
+    	text-decoration: none; 
+    	border-radius: 6px; 
+    	font-weight: 500; 
+    	font-size: 13px; 
+    	display: inline-block; 
+		}
+		.btn-eliminar:hover { background-color: #fecaca; }
+
         .formulario-container { 
             background-color: var(--card-bg); 
             padding: 24px; 
@@ -171,6 +197,10 @@
                                 <td>${tarea.prioridad}</td>
                                 <td>${tarea.duracion}s</td>
                                 <td><span class="badge ${claseColor}">${tarea.estado}</span></td>
+                                <td>
+                                    <a href="/editar/${tarea.id}" class="btn-editar">✏️ Editar</a>
+                                    <a href="/eliminar/${tarea.id}" class="btn-eliminar" onclick="return confirm('¿Deseas eliminar esta tarea?');">🗑️ Eliminar</a>
+                                </td>
                              </tr>`;
                 });
                 document.getElementById("cuerpo-tabla").innerHTML = html;
@@ -289,6 +319,7 @@
                         <th>Prioridad</th>
                         <th>Duración</th>
                         <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="cuerpo-tabla">
@@ -303,6 +334,9 @@
                                   th:classappend="${tarea.estado == 'COMPLETADA'} ? 'completada' : 'pendiente'">
                             </span>
                         </td>
+                        <td><a th:href="@{/editar/{id}(id=${tarea.id})}" class="btn-editar">✏️ Editar</a>
+                    		<a th:href="@{/eliminar/{id}(id=${tarea.id})}" class="btn-eliminar" onclick="return confirm('¿Deseas eliminar esta tarea?');">🗑️ Eliminar</a>
+                		</td>
                     </tr>
                 </tbody>
             </table>

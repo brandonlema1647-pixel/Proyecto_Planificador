@@ -86,4 +86,28 @@ public class TareasLaboralesController {
         }
         return plan;
     }
+ // 1. Endpoint para Eliminar Tarea
+    @GetMapping("/eliminar/{id}")
+    public String eliminarTarea(@PathVariable("id") Long id) {
+        tareasService.eliminarPorId(id);
+        return "redirect:/";
+    }
+
+    // 2. Endpoint para cargar la pantalla de Edición
+    @GetMapping("/editar/{id}")
+    public String mostrarFormularioEditar(@PathVariable("id") Long id, Model model) {
+        TareasLaborales tarea = tareasService.obtenerPorId(id);
+        model.addAttribute("tarea", tarea);
+        return "editar";
+    }
+
+    // 3. Endpoint para procesar la actualización
+    @PostMapping("/actualizarTarea")
+    public String actualizarTarea(@ModelAttribute TareasLaborales tarea) {
+        if (tarea.getPrioridad() > 10) tarea.setPrioridad(10);
+        if (tarea.getPrioridad() < 1) tarea.setPrioridad(1);
+        
+        tareasService.guardarTarea(tarea);
+        return "redirect:/";
+    }
 }

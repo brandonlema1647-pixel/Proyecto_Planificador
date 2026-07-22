@@ -26,4 +26,13 @@ public class TareasLaboralesService {
     public void guardarTarea(TareasLaborales tarea) {
         repository.save(tarea);
     }
+ // 1. Método para eliminar una tarea en la base de datos
+    public void eliminarPorId(Long id) {
+        repository.deleteById(id);
+    }
+
+    // 2. Método para buscar una tarea por su ID
+    public TareasLaborales obtenerPorId(Long id) {
+        return repository.findById(id).orElse(null);
+    }
 }

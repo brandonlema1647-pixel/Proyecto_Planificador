@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Tarea</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 { margin-top: 0; margin-bottom: 20px; font-size: 20px; text-align: center; }
+
+        .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+        
+        label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .btn-container { display: flex; gap: 10px; margin-top: 24px; }
+
+        .btn-submit {
+            flex: 1;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background-color: #e2e8f0;
+            color: var(--text-main);
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>✏️ Editar Tarea</h2>
+        
+        <form th:action="@{/actualizarTarea}" th:object="${tarea}" method="post">
+            <!-- ID Oculto necesario para actualizar el registro correcto -->
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="form-group">
+                <label>Nombre de la Tarea:</label>
+                <input type="text" th:field="*{nombre}" required />
+            </div>
+
+            <div class="form-group">
+                <label>Prioridad (1-10):</label>
+                <input type="number" th:field="*{prioridad}" min="1" max="10" required />
+            </div>
+
+            <div class="form-group">
+                <label>Duración (segundos):</label>
+                <input type="number" th:field="*{duracion}" min="1" required />
+            </div>
+
+            <div class="form-group">
+                <label>Estado:</label>
+                <select th:field="*{estado}">
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="COMPLETADA">COMPLETADA</option>
+                </select>
+            </div>
+
+            <div class="btn-container">
+                <a href="/" class="btn-cancel">Cancelar</a>
+                <button type="submit" class="btn-submit">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>
